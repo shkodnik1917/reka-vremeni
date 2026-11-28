@@ -334,7 +334,7 @@ window.PRIVER = (() => {
       if (o) svg.querySelectorAll(`.pn[data-id="${o}"], .nm[data-id="${o}"]`).forEach(x => x.classList.add("on"));
     });
   }
-  const personTip = id => { const p = P[id], f = FAME[id]; return `<b>${esc(p.n)}</b><span class="k">${esc(U.years(id))} · ${esc((U.B[p.b]?.n || "").replace(/\s*\(.*\)/, ""))}${p.d ? "<br>" + esc(p.d) : ""}</span>${f?.why ? esc(f.why) : ""}`; };
+  const personTip = id => { const p = P[id], f = FAME[id]; return `<b>${esc(U.fullName(id))}</b><span class="k">${esc(U.years(id))} · ${esc((U.B[p.b]?.n || "").replace(/\s*\(.*\)/, ""))}${p.d ? "<br>" + esc(p.d) : ""}</span>${f?.why ? esc(f.why) : ""}`; };
   function mark(id) { sel = id; svg?.querySelectorAll(".pn.sel").forEach(e => e.classList.remove("sel")); if (id) svg?.querySelector(`.pn[data-id="${id}"]`)?.classList.add("sel"); }
   function showTip(html, e, c) { tip.innerHTML = html; tip.style.setProperty("--c", c); tip.style.left = Math.min(e.clientX + 16, innerWidth - 330) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - 140) + "px"; tip.classList.add("on"); }
 

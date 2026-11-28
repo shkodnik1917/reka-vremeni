@@ -19,10 +19,10 @@ window.CARD = (() => {
     el.innerHTML = `<div class="cinfo"><div class="ch hasimg" style="--b:${U.col(id)}"><span class="cimg">${window.KINTREE.face(id)}</span>
         <div class="cbtn">${hist.length ? `<button data-c="back" title="назад">←</button>` : ""}<button data-c="close" title="закрыть (Esc)">×</button></div>
         ${br ? `<span class="cbr">${story || esc(br.n)}</span>` : ""}
-        <h3>${esc(p.n)}</h3><div class="cy">${esc(U.years(id))}${p.q ? ` <span title="даты или родство спорны">· ?</span>` : ""}</div>
+        <h3>${esc(U.fullName(id))}</h3><div class="cy">${esc(U.years(id))}${p.q ? ` <span title="даты или родство спорны">· ?</span>` : ""}</div>
         ${p.d ? `<div class="cd">${esc(p.d)}</div>` : ""}</div>
       ${window.FAME?.[id]?.why ? `<p class="why"><i>почему важен</i>${esc(window.FAME[id].why)}</p>` : ""}${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}${seats}${source}${eventList}
-      <div class="cact">${!pmode() && window.PRIVER?.hasLife(id) ? `<button data-c="river">в реке личностей</button>` : ""}${!window.TREE ? `<a class="tbtn" href="${esc(window.FLOW_VIEW.treeUrl(id))}" target="kin-tree">открыть древо ↗</a>` : ""}</div></div>
+      <div class="cact">${!pmode() && window.PRIVER?.hasLife(id) ? `<button data-c="river">в реке личностей</button>` : ""}${!window.TREE ? `<a class="tbtn" href="${esc(window.RIVERAPI.treeUrl(id))}" target="kin-tree">открыть древо ↗</a>` : ""}</div></div>
       <div class="csec ktbox">${window.KINTREE.html(id)}</div>`;
     el.scrollTop = 0;
     requestAnimationFrame(() => tree());
@@ -52,6 +52,7 @@ window.CARD = (() => {
   }
 
   function open(id, push = true) {
+    id = U.resolveId(id);
     if (!P[id]) return;
     if (push && curId && curId !== id) hist.push(curId);
     curId = id;
@@ -77,7 +78,7 @@ window.CARD = (() => {
   }
   function syncTreeLink() {
     const link = curId && el.querySelector(".tbtn");
-    if (link && window.FLOW_VIEW) link.href = window.FLOW_VIEW.treeUrl(curId);
+    if (link && window.RIVERAPI) link.href = window.RIVERAPI.treeUrl(curId);
   }
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-c]");
@@ -100,7 +101,7 @@ window.CARD = (() => {
     // в шапке карточки справка не нужна, а в древе — нужна
     if (!a || !P[a.dataset.p] || a.closest("#card") && !a.closest(".ktn")) { tip.classList.remove("on"); return; }
     const id = a.dataset.p, p = P[id], f = window.FAME?.[id];
-    tip.innerHTML = `<b>${esc(p.n)}</b><span class="k">${esc(U.years(id))}${U.B[p.b] ? " · " + esc(U.B[p.b].n.replace(/\s*\(.*\)/, "")) : ""}${p.d ? "<br>" + esc(p.d) : ""}</span>${f?.why ? esc(f.why) : ""}`;
+    tip.innerHTML = `<b>${esc(U.fullName(id))}</b><span class="k">${esc(U.years(id))}${U.B[p.b] ? " · " + esc(U.B[p.b].n.replace(/\s*\(.*\)/, "")) : ""}${p.d ? "<br>" + esc(p.d) : ""}</span>${f?.why ? esc(f.why) : ""}`;
     tip.style.setProperty("--c", U.col(id));
     const r = a.getBoundingClientRect();
     tip.style.left = Math.min(r.left, innerWidth - 330) + "px"; tip.style.top = (r.bottom + 8 > innerHeight - 150 ? r.top - 8 - 120 : r.bottom + 8) + "px";

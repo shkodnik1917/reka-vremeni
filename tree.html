@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kin.css">
+<link rel="stylesheet" href="kin.css?v=5">
 <style>
 :root{
   --ink:#14110d; --parch:#efe3c8; --parch2:#d9c9a5; --muted:#a8987a;
@@ -34,10 +34,18 @@ body{margin:0;min-height:100vh;background:#110e0b radial-gradient(ellipse at 50%
 header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 18px 8px;background:rgba(17,14,11,.96);border-bottom:1px solid var(--line)}
 header h1{margin:0;font:400 26px var(--vyaz);color:var(--parch)}
 header .sp{flex:1}
-#q{width:220px;background:#0d0b08;border:1px solid var(--line);color:var(--parch);font:14px var(--serif);padding:6px 10px;border-radius:4px}
+#tree-search{position:relative;display:flex;gap:6px;max-width:100%}
+#q{width:220px;min-width:0;background:#0d0b08;border:1px solid var(--line);color:var(--parch);font:14px var(--serif);padding:6px 10px;border-radius:4px}
 #q:focus{outline:none;border-color:var(--gold)}
-a.back{font:700 11px var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
-a.back:hover{border-color:var(--gold2)}
+a.back,.tree-search-submit{font:700 11px var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.tree-search-submit{background:#0d0b08;cursor:pointer}
+a.back:hover,.tree-search-submit:hover{border-color:var(--gold2)}
+#tree-matches{position:absolute;top:calc(100% + 6px);left:0;width:100%;max-height:50vh;overflow:auto;padding:6px;background:#16120e;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px #0008}
+#tree-search-status{margin:4px 6px;color:var(--muted);font-size:13px}
+#tree-results{list-style:none;margin:0;padding:0}
+#tree-results button{display:block;width:100%;padding:5px 6px;text-align:left;background:none;border:0;border-radius:3px;color:var(--parch);font:14px/1.35 var(--serif);cursor:pointer}
+#tree-results button:is(:hover,:focus-visible){background:#322619}
+#tree-results small{display:block;color:var(--muted)}
 #view{max-width:1100px;margin:0 auto;padding:18px 20px 8px}
 body.carded #view{padding-left:400px;max-width:1500px}
 @media (max-width:700px){#view{overflow-x:auto;padding:12px 8px}body.carded #view{padding-left:8px}}
@@ -52,24 +60,31 @@ body.carded #view{padding-left:400px;max-width:1500px}
 <header>
   <h1>Древо Рюриковичей</h1>
   <span class="sp"></span>
-  <input id="q" list="names" placeholder="найти: Ольга, Мономах…"><datalist id="names"></datalist>
+  <form id="tree-search" role="search" aria-label="Поиск по древу">
+    <input id="q" type="search" autocomplete="off" aria-label="Имя человека" placeholder="Ольга, Мономах…">
+    <button class="tree-search-submit" type="submit">Найти</button>
+    <div id="tree-matches" hidden>
+      <p id="tree-search-status" role="status"></p>
+      <ul id="tree-results" aria-label="Результаты поиска"></ul>
+    </div>
+  </form>
   <a class="back" id="back-to-river" href="index.html" target="kin-river">← к реке</a>
 </header>
 <div id="view"></div>
 <div class="foot">портреты — «Царский титулярник», 1672</div>
 <div id="card"></div>
-<script src="horde_world.js"></script>
-<script src="flow_volume1.js"></script>
-<script src="flow_volume2.js"></script>
+<script src="horde_world.js?v=5"></script>
+<script src="flow_volume1.js?v=5"></script>
+<script src="flow_volume2.js?v=5"></script>
 <script src="flow_rulers_byz.js"></script>
 <script src="flow_rulers.js"></script>
 <script src="flow_rulers_early.js"></script>
-<script src="people.js"></script>
-<script src="persons.js"></script>
+<script src="people.js?v=5"></script>
+<script src="persons.js?v=5"></script>
 <script src="portraits.js"></script>
 <script src="fame.js"></script>
-<script src="kintree.js"></script>
-<script src="card.js"></script>
-<script src="tree.js"></script>
+<script src="kintree.js?v=5"></script>
+<script src="card.js?v=5"></script>
+<script src="tree.js?v=5"></script>
 </body>
 </html>

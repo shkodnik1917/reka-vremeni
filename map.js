@@ -104,7 +104,7 @@ window.MAP = (() => {
     seatKey = k;
     seatL.clearLayers();
     hs.forEach(([c, id]) => {
-      const name = esc(K.P[id].n), label = `${esc(c)} · ${name}`;
+      const name = esc(K.P[id].n), label = `${esc(c)} · ${esc(U.fullName(id))}`;
       const marker = L.marker(geo(c), {interactive: false, icon: L.divIcon({className: "", iconSize: [0, 0],
         html: `<span class="pole seat-pole" style="--b:${U.col(id)}"></span><button type="button" class="seat" data-c="${esc(c)}" data-p="${id}" title="${label}" aria-label="${label}" style="--b:${U.col(id)}"><span class="seat-name">${name}</span></button>`})}).addTo(seatL);
       L.DomEvent.disableClickPropagation(marker.getElement().querySelector("button"));
@@ -397,7 +397,8 @@ window.MAP = (() => {
     who.forEach(w => geo(w[1]) && at(w[1]).who.push(w));
     if (full) pins.forEach(p => geo(p[0]) && at(p[0]).pin.push(p[1]));
     Object.entries(byPl).forEach(([pl, g]) => {
-      const nm = w => w[4] && window.KINUI?.P[w[4]] ? `<a class="pp" data-p="${w[4]}">${esc(w[0])}</a>` : esc(w[0]);
+      const U = window.KINUI;
+      const nm = w => w[4] && U?.P[w[4]] ? `<a class="pp" data-p="${w[4]}" aria-label="${esc(U.fullName(w[4]))}">${esc(w[0])}</a>` : esc(w[0]);
       const head = full ? g.who.map(w => `<b>${nm(w)}${w[2] ? ` <em>${esc(w[2])}</em>` : ""}</b>`).join("")
         : g.who.length ? `<b>${g.who.map(nm).join(" · ")}</b>` : "";
       const evs = g.pin.map(t => `<span class="${g.who.length ? "" : "only"}">${esc(t)}</span>`).join("");
@@ -579,8 +580,8 @@ window.MAP = (() => {
     window.STATS.rulers.forEach(x => { if (y >= x[0] && x[1] !== "—") r = x; });
     const k = r ? r.join() : "";
     if (k === ecKey) return; ecKey = k;
-    const rid = r && window.KINUI?.find(r[1], r[0] + 1);
-    $("#mapruler").innerHTML = r ? `правит <b${rid ? ` class="pp" data-p="${rid}"` : ""}>${esc(r[1])}</b> с ${r[0] < 0 ? -r[0] + " до н. э." : r[0]}${r[2] && r[2] !== "—" ? ` · ${esc(r[2])}` : ""}` : "";
+    const U = window.KINUI, rid = r && U?.find(r[1], r[0] + 1);
+    $("#mapruler").innerHTML = r ? `правит <b${rid ? ` class="pp" data-p="${rid}" title="${esc(U.fullName(rid))}"` : ""}>${esc(r[1])}</b> с ${r[0] < 0 ? -r[0] + " до н. э." : r[0]}${r[2] && r[2] !== "—" ? ` · ${esc(r[2])}` : ""}` : "";
   }
   // ----- команды для клавиш и кнопок -----
   const capPad = () => ({paddingTopLeft: [40, 70], paddingBottomRight: [$("#mapcap").classList.contains("off") ? 40 : capEl.offsetWidth + 40, 70]});

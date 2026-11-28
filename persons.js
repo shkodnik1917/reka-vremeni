@@ -2,6 +2,8 @@
 window.KINUI = (() => {
   const K = window.PEOPLE || {B: {}, P: {}};
   const P = K.P, B = K.B;
+  const resolveId = id => id === "svyatoslav_vladimir" ? "svyatoslav_vsevol" : id;
+  const fullName = id => P[id]?.full || P[id]?.n || "";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const bcol = b => B[b]?.c || "#a89a7e";
   const col = id => bcol(P[id]?.b);
@@ -14,7 +16,14 @@ window.KINUI = (() => {
   const par = id => P[id]?.f || P[id]?.r;
   const kids = (() => { const k = {}; Object.keys(P).forEach(id => { const f = P[id].f; if (f) (k[f] = k[f] || []).push(id); }); return id => k[id] || []; })();
   const chain = id => { const c = []; for (let p = id; p && P[p] && c.length < 60; p = par(p)) c.unshift(p); return c; };
-  const years = id => { const p = P[id]; if (!p) return ""; return p.by && p.y ? `${p.by}–${p.y}` : p.y ? `† ${p.y}` : p.by ? `р. ${p.by}` : ""; };
+  const date = year => year < 0 ? -year + " до н. э." : String(year);
+  const years = id => {
+    const p = P[id];
+    if (!p) return "";
+    if (p.by != null && p.y != null) return p.y < 0 ? `${-p.by}–${date(p.y)}` : `${date(p.by)} – ${date(p.y)}`;
+    if (p.y != null) return `† ${date(p.y)}`;
+    return p.by != null ? `р. ${date(p.by)}` : "";
+  };
 
   // имя → человек; среди тёзок — тот, кто жив и сидит на столе в год y
   const norm = s => String(s || "").replace(/\(.*?\)/g, "").replace(/ё/g, "е").trim().toLowerCase();
@@ -32,5 +41,5 @@ window.KINUI = (() => {
   const strip = s => String(s || "").replace(/@\{[a-z0-9_]+\|([^}]*)\}/g, "$1");
   const chip = (id, txt) => P[id] ? `<a class="pp chip" data-p="${id}" style="--b:${col(id)}">${esc(txt || P[id].n)}</a>` : "";
 
-  return {P, B, holder, seatAt, col, bcol, rootB, isRurik, par, kids, chain, years, find, link, strip, chip, esc};
+  return {P, B, holder, seatAt, col, bcol, rootB, isRurik, par, kids, chain, years, find, link, strip, chip, esc, resolveId, fullName};
 })();

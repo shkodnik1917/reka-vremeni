@@ -29,11 +29,11 @@ window.KINTREE = (() => {
 
   function node(id, up, cls = "") {
     if (!P[id]) return "";
-    return `<a class="ktn ${cls}${kiev(id) ? " kv" : ""}" data-p="${id}"${up ? ` data-up="${up}"` : ""} style="--b:${U.col(id)}">`
-      + `<span class="kf">${face(id)}</span><b>${esc(cls.includes("self") ? P[id].n : short(id))}</b><i>${esc(U.years(id))}</i>${seat(id) ? `<em>${esc(seat(id))}</em>` : ""}</a>`;
+    const label = P[id].n, name = U.fullName(id), years = U.years(id);
+    const accessibleName = [label, name !== label ? name : "", years].filter(Boolean).join(", ");
+    return `<a class="ktn ${cls}${kiev(id) ? " kv" : ""}" href="#${id}" data-p="${id}"${up ? ` data-up="${up}"` : ""} title="${esc(name)}" aria-label="${esc(accessibleName)}" style="--b:${U.col(id)}">`
+      + `<span class="kf">${face(id)}</span><b>${esc(label)}</b><i>${esc(years)}</i>${seat(id) ? `<em>${esc(seat(id))}</em>` : ""}</a>`;
   }
-  // в древе отчество у всех рядом одно и то же — его опускаем (полное имя — в подсказке при наведении)
-  const short = id => P[id].n.split(/\s+/).filter((w, i) => !i || !/(вич|вна|ична)$/.test(w)).join(" ");
   // главный стол: Киев, если был; иначе первый
   const seat = id => { const s = P[id].s || []; const k = s.find(q => q[0] === "Киев"); return k ? "Киев" : s[0]?.[0] || ""; };
   const row = (cls, inner) => inner ? `<div class="ktr ${cls}">${inner}</div>` : "";
@@ -44,7 +44,7 @@ window.KINTREE = (() => {
     const f = parent(id), mo = P[id].mo;
     const shown = chain.slice(big ? -3 : -2); // выше — ссылкой «ещё N поколений», чтобы древо помещалось в экран
     const more = chain.length - shown.length;
-    let h = more > 0 ? `<a class="ktup" data-p="${chain[more - 1]}">↑ ещё ${more} ${more === 1 ? "поколение" : more < 5 ? "поколения" : "поколений"} вверх · ${esc(P[chain[0]].n)}</a>` : "";
+    let h = more > 0 ? `<a class="ktup" href="#${chain[more - 1]}" data-p="${chain[more - 1]}">↑ ещё ${more} ${more === 1 ? "поколение" : more < 5 ? "поколения" : "поколений"} вверх · ${esc(P[chain[0]].n)}</a>` : "";
     shown.forEach((a, i) => {
       const last = a === f, up = shown[i - 1];
       // у предка видны его братья: кто был рядом в том поколении

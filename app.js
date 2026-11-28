@@ -73,8 +73,7 @@ const REIGNS = window.STATS.rulers.filter(r => r[1] !== "—").map((r, i, a) => 
   const el = document.createElement("div");
   el.className = "reign";
   const id = window.KINUI.find(r[1], r[0] + 1);
-  const name = esc(window.KINUI.P[id]?.n || r[1]);
-  el.innerHTML = `<div class="rl">${id ? `<span class="rf">${window.KINTREE.face(id)}</span>` : ""}<span class="ry">${r[0] < 0 ? -r[0] + " до н. э." : r[0]}</span><b${id ? ` class="pp" data-p="${id}" title="${name}"` : ""}>${name}</b><span class="rc">${esc(r[2] === "—" ? "" : r[2])}</span></div>`;
+  el.innerHTML = `<div class="rl">${id ? `<span class="rf">${window.KINTREE.face(id)}</span>` : ""}<span class="ry">${r[0] < 0 ? -r[0] + " до н. э." : r[0]}</span><b${id ? ` class="pp" data-p="${id}" title="${esc(window.KINUI.fullName(id))}"` : ""}>${esc(r[1])}</b><span class="rc">${esc(r[2] === "—" ? "" : r[2])}</span></div>`;
   tl.appendChild(el);
   return {y: r[0], y2: (window.STATS.rulers[window.STATS.rulers.indexOf(r) + 1] || [Y1])[0], el};
 });
@@ -174,6 +173,7 @@ window.RIVERAPI = {bands, rawBands: y => bands(y, true), yToPx: y => yToPx(y), p
   redraw: () => layout(),
   nowYear: () => fixedYear?.y ?? pxToY(innerHeight * NOWF() - tl.getBoundingClientRect().top),
   toYear: y => scrollToYear(y),
+  treeUrl,
   // переключение реки: год на линии «сейчас» остаётся на месте
   mode(on) {
     if (on !== pmode()) this.relayout(this.nowYear(), on);
@@ -194,7 +194,6 @@ function treeUrl(id) {
   const query = anchors.length ? "?y=" + Math.round(window.RIVERAPI.nowYear()) : "";
   return "tree.html" + query + (id ? "#" + encodeURIComponent(id) : "");
 }
-window.FLOW_VIEW = {treeUrl};
 
 /* ---------- река ---------- */
 function drawRiver(H) {
@@ -543,7 +542,7 @@ const start = () => {
   M.eraView(Y0);
   const params = new URLSearchParams(location.search), requested = params.get("y");
   const year = requested && Number.isFinite(+requested) ? Math.max(Y0, Math.min(Y1, +requested)) : null;
-  const person = params.get("p");
+  const person = window.KINUI.resolveId(params.get("p"));
   if (year != null) scrollToYear(year);
   onScroll();
   fromHash();
