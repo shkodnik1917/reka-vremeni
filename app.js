@@ -198,10 +198,12 @@ function layout() {
     Object.assign(r.el.style, {display: "", left: g.lx + "px", width: g.lw + "px", top: t + "px", height: Math.max(b - t, 4) + "px"});
     r.el.classList.toggle("short", b - t < 58);
   });
-  drawRiver(H);
+  const river = focusId ? window.FLOW_VIEW.prepare(focusId, focusPeople, shownItems,
+    yToPx(firstYear), Math.max(yToPx(lastYear), ...shownItems.map(it => it.py)), yToPx) : null;
+  drawRiver(H, river);
   drawLinks(H);
   window.PRIVER?.draw(H, pmode());
-  window.FLOW_VIEW.draw(focusId, focusPeople, shownItems, H, g, yToPx);
+  window.FLOW_VIEW.draw(river, H, g);
 }
 window.RIVERAPI = {bands, rawBands: y => bands(y, true), yToPx: y => yToPx(y), pxToY: px => pxToY(px), geom: () => geom, goTo: t => goTo(t),
   redraw: () => layout(),
@@ -227,19 +229,19 @@ window.RIVERAPI = {bands, rawBands: y => bands(y, true), yToPx: y => yToPx(y), p
   }};
 
 /* ---------- река ---------- */
-function drawRiver(H) {
+function drawRiver(H, river) {
   const svg = $("#river"), g = geom;
   svg.setAttribute("width", tl.clientWidth); svg.setAttribute("height", H);
   svg.innerHTML = "";
   const samples = [];
   const [yStart, yEnd] = focusRange;
-  const startPx = yToPx(yStart), endPx = yToPx(yEnd);
+  const startPx = river?.start ?? yToPx(yStart), endPx = river?.end ?? yToPx(yEnd);
   for (let py = startPx; py < endPx; py += 5) samples.push({y: pxToY(py), py});
   samples.push({y: yEnd, py: endPx});
   const X = f => g.rx + f * g.rw;
   // фон-русло
   const bed = document.createElementNS(NS, "rect");
-  Object.entries({x: g.rx - 3, y: yToPx(yStart), width: g.rw + 6, height: yToPx(yEnd) - yToPx(yStart), rx: 6, fill: "#0b0907"}).forEach(([k, v]) => bed.setAttribute(k, v));
+  Object.entries({x: g.rx - 3, y: startPx, width: g.rw + 6, height: endPx - startPx, rx: 6, fill: "#0b0907"}).forEach(([k, v]) => bed.setAttribute(k, v));
   svg.appendChild(bed);
   // вековые отметки
   for (let c = Math.ceil(yStart / 100); c <= Math.ceil(yEnd / 100); c++) {
@@ -256,9 +258,14 @@ function drawRiver(H) {
     if (g.lw || c > 0) svg.appendChild(tx);
   }
   // полосы; на 1054 добавляем точку «за миг до раздела», чтобы Русь и её княжества сходились без щели
-  if (!focusId) for (const y of [1053.99, 1054]) samples.push({y, py: yToPx(y)});
+  if (river) {
+    const present = new Set(samples.map(p => p.py));
+    for (const py of river.levels) {
+      if (py >= startPx && py <= endPx && !present.has(py)) samples.push({y: pxToY(py), py});
+    }
+  } else for (const y of [1053.99, 1054]) samples.push({y, py: yToPx(y)});
   samples.sort((a, b) => a.py - b.py);
-  const B = samples.map(({y, py}) => ({y, py, b: bands(y)}));
+  const B = samples.map(({y, py}) => ({y, py, b: river ? river.bands(py) : bands(y)}));
   const eraPy = shownItems.filter(i => i.side === "E").map(i => i.py);
   const defs = document.createElementNS(NS, "defs"); svg.appendChild(defs);
   const RUS = STREAMS.find(x => x.id === "rus").color;
@@ -272,15 +279,24 @@ function drawRiver(H) {
   };
   const ids = [...new Set(B.flatMap(s => s.b.map(b => b.id)))];
   const pathsG = document.createElementNS(NS, "g"), flowG = document.createElementNS(NS, "g"), labG = document.createElementNS(NS, "g");
+  const labelBoxes = [];
   svg.append(pathsG, flowG, labG);
   ids.forEach(id => {
     // непрерывные участки, где полоса есть
-    let seg = [];
+    let seg = [], previous = null;
     const segs = [];
-    B.forEach(s => {
+    B.forEach((s, index) => {
       const b = s.b.find(q => q.id === id);
-      if (b && b.f1 - b.f0 > 0.0005) seg.push({py: s.py, y: s.y, b});
-      else if (seg.length) { segs.push(seg); seg = []; }
+      const point = b ? {py: s.py, y: s.y, b, index} : null;
+      if (b && b.f1 - b.f0 > (river ? 1e-8 : 0.0005)) {
+        if (river && !seg.length && previous) seg.push(previous);
+        seg.push(point);
+      } else if (seg.length) {
+        if (river && point) seg.push(point);
+        segs.push(seg);
+        seg = [];
+      }
+      previous = point;
     });
     if (seg.length) segs.push(seg);
     segs.forEach(sg => {
@@ -290,14 +306,22 @@ function drawRiver(H) {
       const right = sg.slice().reverse().map(p => `${X(p.b.f1).toFixed(1)},${p.py.toFixed(1)}`);
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", `M${left.join("L")}L${right.join("L")}Z`);
-      const split = meta.parent === "rus" && Math.abs(sg[0].y - 1054) < 1;
-      path.setAttribute("fill", split ? grad("g" + id, sg[0].py, RUS, meta.color, 160) : meta.color);
+      const opening = sg[0];
+      const split = !river && meta.parent === "rus" && Math.abs(opening.y - 1054) < 1;
+      const fromBand = river && meta.person && meta.f1 - meta.f0 < 1e-8 &&
+        B[opening.index - 1]?.b.find(q => q.id !== id && q.f1 - q.f0 > 1e-8 && q.f0 <= meta.f0 && q.f1 >= meta.f0);
+      const length = sg[sg.length - 1].py - opening.py;
+      const fromColor = split ? RUS : length > 22 ? fromBand?.color : null;
+      const fade = split ? 160 : Math.min(160, length * .6);
+      path.setAttribute("fill", fromColor && fromColor !== meta.color ?
+        grad("g" + id + (++gid), opening.py, fromColor, meta.color, fade) : meta.color);
       path.setAttribute("class", "stream");
       path.dataset.id = id;
-      if (!focusId) {
+      if (meta.person) path.dataset.p = id;
+      if (!river || meta.person) {
         path.setAttribute("tabindex", "0");
         path.setAttribute("role", "button");
-        path.setAttribute("aria-label", "Открыть течение «" + meta.name + "»");
+        path.setAttribute("aria-label", meta.person ? meta.name : "Открыть течение «" + meta.name + "»");
       }
       pathsG.appendChild(path);
       // кромки — отдельными линиями по бокам (без горизонтальных черт сверху и снизу)
@@ -311,22 +335,40 @@ function drawRiver(H) {
       flowG.appendChild(fl);
       // подпись в самом широком месте
       // подпись не ставим рядом с заголовками эпох — иначе налезает на них
-      if (focusId) return;
+      if (river && !meta.person) return;
       const ok = sg.filter(p => eraPy.every(e => p.py < e - 50 || p.py > e + 160));
       if (!ok.length) return;
-      let best = ok[0];
-      ok.forEach(p => { if (p.b.f1 - p.b.f0 > best.b.f1 - best.b.f0) best = p; });
-      const wpx = (best.b.f1 - best.b.f0) * g.rw;
-      const t = document.createElementNS(NS, "text");
-      t.textContent = meta.name;
-      t.setAttribute("class", "slabel" + (wpx < 70 ? " small" : ""));
-      const cx = X((best.b.f0 + best.b.f1) / 2);
-      if (wpx > meta.name.length * 8.5) {
+      const width = p => (p.b.f1 - p.b.f0) * g.rw;
+      const widest = points => points.reduce((best, p) => width(p) > width(best) ? p : best);
+      const labels = [widest(ok)];
+      if (river && length > 440) {
+        const finish = sg[sg.length - 1].py;
+        const centers = [finish - 100];
+        for (let py = opening.py + 220; py < finish - 310; py += 500) centers.push(py);
+        centers.forEach(center => {
+          const nearby = ok.filter(p => Math.abs(p.py - center) <= 48 && labels.every(q => Math.abs(q.py - p.py) > 170));
+          if (nearby.length) labels.push(widest(nearby));
+        });
+      }
+      labels.forEach(best => {
+        const wpx = width(best), cx = X((best.b.f0 + best.b.f1) / 2);
+        const vertical = wpx <= meta.name.length * 8.5;
+        if (vertical && wpx <= 11) return;
+        if (river) {
+          const text = meta.name.length * (wpx < 70 ? 6.4 : 7.4);
+          const halfX = (vertical ? 14 : text) / 2, halfY = (vertical ? text : 14) / 2;
+          const box = [cx - halfX, best.py - halfY, cx + halfX, best.py + halfY];
+          if (length < halfY * 2 || labelBoxes.some(b =>
+            b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1])) return;
+          labelBoxes.push(box);
+        }
+        const t = document.createElementNS(NS, "text");
+        t.textContent = meta.name;
+        t.setAttribute("class", "slabel" + (wpx < 70 ? " small" : ""));
         Object.entries({x: cx, y: best.py, "text-anchor": "middle", "dominant-baseline": "middle"}).forEach(([k, v]) => t.setAttribute(k, v));
-      } else if (wpx > 11) {
-        Object.entries({x: cx, y: best.py, "text-anchor": "middle", "dominant-baseline": "middle", transform: `rotate(-90 ${cx} ${best.py})`}).forEach(([k, v]) => t.setAttribute(k, v));
-      } else return;
-      labG.appendChild(t);
+        if (vertical) t.setAttribute("transform", `rotate(-90 ${cx} ${best.py})`);
+        labG.appendChild(t);
+      });
     });
   });
 }
@@ -410,7 +452,8 @@ $("#river").addEventListener("keydown", e => {
   const stream = e.target.closest(".stream");
   if (stream && ["Enter", " "].includes(e.key)) {
     e.preventDefault();
-    selectStream(stream.dataset.id, window.RIVERAPI.nowYear());
+    if (stream.dataset.p) window.CARD.open(stream.dataset.p);
+    else selectStream(stream.dataset.id, window.RIVERAPI.nowYear());
   }
 });
 
