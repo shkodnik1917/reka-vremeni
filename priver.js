@@ -434,7 +434,7 @@ window.PRIVER = (() => {
     const key = yy + ":" + g.rw; if (ln.dataset.k === key) return; ln.dataset.k = key;
     const b = A.bands(yy), off = bar.getBoundingClientRect().left - tl.getBoundingClientRect().left;
     ln.innerHTML = b.filter(q => (q.f1 - q.f0) * g.rw > 34).map(q =>
-      `<button type="button" data-flow="${q.id}" title="${esc(q.name)}" style="left:${(g.rx + q.f0 * g.rw - off).toFixed(0)}px;width:${((q.f1 - q.f0) * g.rw).toFixed(0)}px;--c:${q.color}">${esc(LANE[q.id] || q.name)}</button>`).join("");
+      `<i title="${esc(q.name)}" style="left:${(g.rx + q.f0 * g.rw - off).toFixed(0)}px;width:${((q.f1 - q.f0) * g.rw).toFixed(0)}px;--c:${q.color}">${esc(LANE[q.id] || q.name)}</i>`).join("");
   }
   return {draw, focus, mark, now, scale, crowd, hasLife: id => Boolean(P[id] && !P[id].story && life(id)), zoomed: () => !!zoom};
 })();
