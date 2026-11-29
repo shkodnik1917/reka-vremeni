@@ -120,14 +120,14 @@ function layout() {
   if (pmode() && mobile) { g.rx = 6; g.rw = W - 12; }
   g.cx = g.rx + g.rw + 26; g.cw = W - g.cx - pad;
   geom = g;
-  // ширина и высота карточек
+  // Batch card widths before measuring heights to avoid repeated layouts.
   items.forEach(it => {
-    if (it.side === "E") { it.el.style.left = g.rx + "px"; it.el.style.right = "auto"; it.el.style.width = (mobile ? W - g.rx : g.rw + (g.lw ? 0 : 0)) + "px"; it.h = it.el.offsetHeight; return; }
+    if (it.side === "E") { it.el.style.left = g.rx + "px"; it.el.style.right = "auto"; it.el.style.width = (mobile ? W - g.rx : g.rw) + "px"; return; }
     const left = it.side === "L" && !mobile;
     it.el.style.left = (left ? g.lx : g.cx) + "px";
     it.el.style.width = (left ? g.lw : g.cw) + "px";
-    it.h = it.el.offsetHeight;
   });
+  items.forEach(it => { it.h = it.el.offsetHeight; });
   // раскладка с выталкиванием
   const top0 = 40, gap = 14;
   let shift = top0, bottom = {L: top0, R: top0}, last = -Infinity;

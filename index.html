@@ -43,9 +43,8 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.5 var(--serif
 .seat{pointer-events:auto!important;cursor:pointer}.seat:hover{background:rgba(60,48,30,.95);color:#fff}
 .who a.pp{border-bottom-color:rgba(230,198,90,.5)}
 #mapruler b.pp{pointer-events:auto;border-bottom:1px dotted var(--gold2)}
-.pring{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid var(--b);box-shadow:0 0 0 2px #14110d,0 0 18px var(--b);animation:pring 1.6s ease-out infinite alternate}
+.pring{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid var(--b);box-shadow:0 0 0 2px #14110d,0 0 8px var(--b)}
 .pring span{position:absolute;left:30px;top:-18px;white-space:nowrap;font:700 12px var(--serif);color:#fff;background:rgba(20,17,13,.9);border-left:3px solid var(--b);padding:1px 6px}
-@keyframes pring{to{box-shadow:0 0 0 2px #14110d,0 0 4px var(--b)}}
 body.help #fxbox{display:none}
 #map.fxon path.terr{fill-opacity:.04!important;stroke-opacity:.35}
 .fxland{transition:fill-opacity .3s}
@@ -64,8 +63,7 @@ body.help #fxbox{display:none}
 .kicker{font:600 14px var(--head);letter-spacing:.35em;text-transform:uppercase;color:var(--gold)}
 .hero h1{font:400 clamp(50px,9vw,128px)/1 var(--vyaz);margin:.25em 0 .15em;text-shadow:0 0 40px rgba(179,38,30,.45)}
 .hero .sub{font:italic 500 clamp(19px,2.2vw,27px) var(--head);color:var(--parch2);max-width:780px}
-.scrollhint{margin-top:54px;font:500 30px var(--head);color:var(--gold2);animation:bob 2s infinite}
-@keyframes bob{50%{transform:translateY(8px)}}
+.scrollhint{margin-top:54px;font:500 30px var(--head);color:var(--gold2)}
 /* оглавление */
 #tocb{position:fixed;left:14px;bottom:14px;z-index:900;font:600 12px var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);background:rgba(20,17,13,.94);border:1px solid var(--line);border-radius:18px;padding:7px 15px;cursor:pointer;transition:border-color .15s}
 #tocb:hover,#tocb.on{border-color:var(--gold2)}
@@ -170,8 +168,7 @@ body.pmode #pfaces{display:block}
 .flow-card-events ul{padding-left:17px}
 .flow-card-events a,.flow-card-source a{color:var(--gold2)}
 .edge{fill:none;stroke:rgba(10,8,6,.85);stroke-width:.8;pointer-events:none}
-.flow{fill:none;stroke:rgba(255,245,220,.28);stroke-width:1.4;stroke-dasharray:2 16;animation:flow 3.5s linear infinite;pointer-events:none}
-@keyframes flow{to{stroke-dashoffset:-36}}
+.flow{fill:none;stroke:rgba(255,245,220,.28);stroke-width:1.4;stroke-dasharray:2 16;pointer-events:none}
 .slabel{font:700 13px var(--head);fill:#fff6e0;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
 .slabel.small{font-size:11px;letter-spacing:.04em}
 .tick{stroke:rgba(239,227,200,.13);stroke-width:1}
@@ -304,8 +301,6 @@ body.maponly #now{display:none}
 .leaflet-tooltip.ttip .tr{margin-top:3px;color:var(--muted);font-size:12px}
 .cdot.ctr{width:12px;height:12px;margin:-2px;background:#14110d;border:3px solid var(--gold2);box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 10px rgba(230,198,90,.6)}
 .lbl.city.ctr{color:var(--gold2);font-weight:700;font-size:14px}
-.terr.threat{animation:threat 1.6s ease-in-out infinite}
-@keyframes threat{50%{stroke-opacity:.35}}
 .lbl.threatlbl{font:700 11px var(--head);letter-spacing:.18em;text-transform:uppercase;color:#ff6a55;transform:translate(-50%,14px)}
 #map.zlo .lbl.city.minor{display:none}
 #map.zlo .lbl.tribe{font-size:11px}
@@ -357,8 +352,8 @@ body.maponly #now{display:none}
 .lbl.city{font:600 13px var(--serif);color:#fff;transform:translate(8px,-9px)}
 .lbl.city.hot{color:var(--gold2);font-size:15px}
 .cdot{width:8px;height:8px;border-radius:50%;background:#f3e6c6;border:1.5px solid #3b2a17;box-shadow:0 0 4px #000}
-.cdot.hot{background:var(--gold2);width:12px;height:12px;margin:-2px;animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,198,90,.8)}70%{box-shadow:0 0 0 16px rgba(230,198,90,0)}100%{box-shadow:0 0 0 0 rgba(230,198,90,0)}}
+.cdot.hot{background:var(--gold2);width:12px;height:12px;margin:-2px}
+.cdot.hot:not(.story-point){box-shadow:0 0 0 3px rgba(230,198,90,.3)}
 .route-line{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw 2s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .arrowhead{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid var(--c);filter:drop-shadow(0 0 3px #000);opacity:0;animation:fadein .4s 1.8s forwards}
@@ -440,7 +435,7 @@ footer{text-align:center;color:var(--muted);font:italic 14px var(--serif);paddin
 <script src="scenes_3.js?v=5"></script>
 <script src="people.js?v=5"></script>
 <script src="persons.js?v=5"></script>
-<script src="map.js?v=5"></script>
+<script src="map.js?v=6"></script>
 <script src="fxdata.js"></script>
 <script src="fx.js"></script>
 <script src="portraits.js"></script>
@@ -450,6 +445,6 @@ footer{text-align:center;color:var(--muted);font:italic 14px var(--serif);paddin
 <script src="kintree.js?v=5"></script>
 <script src="priver.js?v=5"></script>
 <script src="card.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

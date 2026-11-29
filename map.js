@@ -56,6 +56,7 @@ window.MAP = (() => {
   function setYear(y) {
     if (y == null || isNaN(y)) return;
     y = Math.round(y);
+    if (y === curYear) return;
     $("#mapyear").textContent = fmt(y);
     curYear = y;
     eraCard(y);
